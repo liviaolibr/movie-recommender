@@ -7,6 +7,9 @@ import pandas as pd
 # Caminho relativo a este arquivo: funciona de qualquer pasta em que o app for iniciado.
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
+# Texto exibido quando o MovieLens não informa o gênero do filme.
+NO_GENRE = "Gênero não informado"
+
 
 def load_movies(data_dir: Path = DATA_DIR) -> pd.DataFrame:
     """Lê movies.csv e devolve movieId, title, genres e label (nome único para a busca)."""
@@ -18,7 +21,7 @@ def load_movies(data_dir: Path = DATA_DIR) -> pd.DataFrame:
     movies["genres"] = (
         movies["genres"]
         .fillna("(no genres listed)")
-        .replace("(no genres listed)", "Gênero não informado")
+        .replace("(no genres listed)", NO_GENRE)
         .str.replace("|", ", ", regex=False)
     )
 
