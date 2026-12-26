@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.data_loader import (
+    NO_GENRE,
     build_catalog,
     build_user_movie_matrix,
     load_movies,
@@ -119,7 +120,7 @@ with st.sidebar:
         st.metric(name, format_int(total))
 
 st.title("Recomendador de filmes")
-st.write("Escolha um filme de que você gosta e veja os 5 mais parecidos, segundo quem os avaliou.")
+st.write("Escolha um filme de que você gosta e veja os 5 mais parecidos em gênero e público.")
 
 # As opções são os IDs (chave única); format_func mostra o título correspondente.
 movie_ids = catalog["label"].sort_values().index.tolist()
@@ -138,15 +139,19 @@ st.caption(f"{escape_md(selected['genres'])} · {format_stats(selected)}")
 recommendations = get_recommendations(selected_id, min_ratings)
 
 # Os avisos são exclusivos: mostramos só o mais relevante para a situação.
-if selected["n_ratings"] == 0:
-    st.warning("Ninguém avaliou este filme ainda, então não há como compará-lo. Escolha outro.")
+if recommendations.empty and selected["n_ratings"] == 0:
+    st.warning("Este filme não tem dados suficientes para a comparação. Escolha outro.")
 elif len(recommendations) < TOP_N:
     st.warning(
         f"Só {len(recommendations)} de {TOP_N} recomendações com o filtro atual. "
         "Reduza o mínimo de avaliações na barra lateral."
     )
+elif selected["n_ratings"] == 0:
+    st.info("Ninguém avaliou este filme ainda: a comparação usa só os gêneros.")
+elif selected["genres"] == NO_GENRE:
+    st.info("Este filme não tem gênero informado: a comparação usa só o público.")
 elif selected["n_ratings"] < min_ratings:
-    st.info("Este filme tem menos avaliações que o mínimo do filtro: o resultado é menos confiável.")
+    st.info("Este filme tem poucas avaliações: a parte do público no score é menos confiável.")
 
 if not recommendations.empty:
     st.subheader("Filmes mais parecidos")
